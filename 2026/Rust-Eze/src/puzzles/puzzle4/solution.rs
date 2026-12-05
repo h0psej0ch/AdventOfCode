@@ -28,51 +28,41 @@ impl Solver {
             "Puzzle 4.1: {}",
             self.barcodes
                 .iter()
-                .map(|code: &Vec<char>| {
-                    let mut i = 1;
-                    loop {
-                        if (0..code.len())
-                            .into_group_map_by(|x| x % i)
-                            .iter()
-                            .all(|(_, group)| {
-                                group.iter().combinations(2).all(|comb: Vec<&usize>| {
-                                    equal_char(code[*comb[0]], code[*comb[1]])
-                                })
-                            })
-                        {
-                            break;
-                        } else {
-                            i += 1;
-                        }
-                    }
-                    i
-                })
+                .map(|code: &Vec<char>| { barcode(code) })
                 .sum::<usize>()
         );
     }
 
     fn two(&self) {
-        let flattened = self.barcodes.iter().flatten().collect::<Vec<&char>>();
-        let mut i = 1;
-        loop {
-            if (0..flattened.len())
-                .into_group_map_by(|x| x % i)
-                .iter()
-                .all(|(_, group)| {
-                    group.iter().combinations(2).all(|comb: Vec<&usize>| {
-                        equal_char(*flattened[*comb[0]], *flattened[*comb[1]])
-                    })
-                })
-            {
-                break;
-            } else {
-                i += 1;
-            }
-        }
-        println!("Puzzle 4.2: {:?}", i);
+        let flattened = self
+            .barcodes
+            .clone()
+            .into_iter()
+            .flatten()
+            .collect::<Vec<char>>();
+        println!("Puzzle 4.2: {:?}", barcode(&flattened));
     }
 }
 
-fn equal_char(a: char, b: char) -> bool {
-    a == '?' || b == '?' || a == b
+fn barcode(code: &[char]) -> usize {
+    let mut length = 1;
+    loop {
+        if (0..length).all(|i| {
+            let mut current = i;
+            let mut to_check = '?';
+            while current < code.len() {
+                if to_check == '?' && code[current] != '?' {
+                    to_check = code[current];
+                } else if to_check != '?' && code[current] != '?' && to_check != code[current] {
+                    return false;
+                }
+                current += length;
+            }
+            true
+        }) {
+            break;
+        }
+        length += 1;
+    }
+    length
 }
